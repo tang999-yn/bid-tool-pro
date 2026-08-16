@@ -22,7 +22,7 @@ def step1_parse(bid_text, api_key):
     from openai import OpenAI
     client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com/v1")
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model="deepseek-v4-pro",
         messages=[{"role":"user","content":f"{WEB_STEP1_PROMPT}\n\n=== 招标文件内容 ===\n{bid_text[:80000]}"}],
         temperature=0.2, max_tokens=8192,
     )
@@ -33,7 +33,7 @@ def _extract_tasks(scope_text: str, api_key: str) -> list:
     from openai import OpenAI
     client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com/v1")
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model="deepseek-v4-pro",
         messages=[{"role":"user","content":f"""从以下项目施工范围中，拆解出具体的施工工序列表。每道工序作为独立的技术标章节。
 
 {scope_text}
@@ -122,7 +122,7 @@ WHS控制点逐项列表(W/H/S)。5个以上通病防治+预防措施。三级�
 【禁止】"充足""合适""按规范""详见附件""此处略"。不重复其他章节。
 
 直接以章节标题开始正文。不要输出"好的""收到""以下是"等开头语，不要重复提示词内容，不要输出任何与本章无关的文字。"""
-    r = client.chat.completions.create(model="deepseek-chat", messages=[{"role":"user","content":prompt}], temperature=0.3, max_tokens=8192)
+    r = client.chat.completions.create(model="deepseek-v4-pro", messages=[{"role":"user","content":prompt}], temperature=0.3, max_tokens=8192)
     content = r.choices[0].message.content
     # 清理可能的提示词残留
     for header in ['好的', '收到', '以下是根据', '根据您的要求', '以下是']:
@@ -219,7 +219,7 @@ if run_btn and uploaded_file and api_key:
         else:
             project_ctx = f"# 评分标准提取失败，请重试\n\n---\n\n# 招标文件解析\n\n{general}"
 
-        llm = LLM(model="deepseek/deepseek-chat", api_key=api_key, temperature=0.3, max_tokens=8192)
+        llm = LLM(model="deepseek/deepseek-v4-pro", api_key=api_key, temperature=0.3, max_tokens=8192)
         profession = None
         try:
             from professions.power import POWER_PROFESSION

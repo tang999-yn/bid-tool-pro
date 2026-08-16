@@ -50,7 +50,7 @@ def _parse_bid_raw(bid_text: str, api_key: str) -> str:
     from openai import OpenAI
     client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com/v1")
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model="deepseek-v4-pro",
         messages=[{"role":"user","content":f"{WEB_STEP1_PROMPT}\n\n=== 招标文件 ===\n{bid_text[:40000]}"}],
         temperature=0.2, max_tokens=8192,
     )
@@ -75,7 +75,7 @@ def _extract_scoring(bid_text: str, api_key: str) -> str:
     from openai import OpenAI
     client = OpenAI(api_key=api_key, base_url="https://api.deepseek.com/v1")
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model="deepseek-v4-pro",
         messages=[{"role":"user","content":f"""从以下招标文件片段逐条提取评分标准，每条带具体分值。
 
 {ctx}
@@ -173,7 +173,7 @@ def _gen_one_section(section_name: str, project_context: str, scoring_context: s
               .replace("{project_context}", project_context[:2000]))
 
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model="deepseek-v4-pro",
         messages=[{"role":"user","content":prompt}],
         temperature=0.3, max_tokens=8192)
     content = resp.choices[0].message.content
@@ -218,7 +218,7 @@ def load_profession(name):
 def get_llm():
     ds_key = os.getenv("DEEPSEEK_API_KEY")
     if ds_key:
-        return LLM(model="deepseek/deepseek-chat", api_key=ds_key, temperature=0.3, max_tokens=8192)
+        return LLM(model="deepseek/deepseek-v4-pro", api_key=ds_key, temperature=0.3, max_tokens=8192)
     print("[X] 请设置 DEEPSEEK_API_KEY"); sys.exit(1)
 
 
